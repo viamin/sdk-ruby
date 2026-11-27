@@ -12,7 +12,12 @@ begin
   RUBY_VERSION =~ /(\d+\.\d+)/
   require "temporalio/internal/bridge/#{Regexp.last_match(1)}/temporalio_bridge"
 rescue LoadError
-  require 'temporalio/internal/bridge/temporalio_bridge'
+  begin
+    require 'temporalio/internal/bridge/temporalio_bridge'
+  rescue LoadError
+    # RubyGems' Cargo builder installs source-built extensions at the lib root.
+    require 'temporalio_bridge'
+  end
 end
 
 module Temporalio
